@@ -438,12 +438,12 @@ async def _on_category_picked(
 ) -> None:
     cfg: Config = context.bot_data["cfg"]
     bank: QuestionBank = context.bot_data["bank"]
-    await query.answer()
     try:
         qs = bank.sample(cfg.blitz_questions, category=category)
     except ValueError:
         await query.answer("Нет вопросов в этой категории", show_alert=True)
         return
+    await query.answer()
     session = _start_session(
         context, query.from_user.id, mode="category", category=category, questions=qs
     )
