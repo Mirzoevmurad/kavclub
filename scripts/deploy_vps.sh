@@ -38,8 +38,11 @@ fi
 
 if [[ -d "$APP_DIR/.git" ]]; then
     log "Обновляю репозиторий в $APP_DIR..."
+    sudo -u "$APP_USER" git -C "$APP_DIR" remote set-url origin "$REPO_URL"
     sudo -u "$APP_USER" git -C "$APP_DIR" fetch --depth 1 origin "$BRANCH"
-    sudo -u "$APP_USER" git -C "$APP_DIR" reset --hard "origin/$BRANCH"
+    # reset на FETCH_HEAD (а не origin/$BRANCH): при depth 1 клоне от другой ветки
+    # tracking-ref origin/$BRANCH может отсутствовать
+    sudo -u "$APP_USER" git -C "$APP_DIR" reset --hard FETCH_HEAD
 else
     log "Клонирую $REPO_URL → $APP_DIR..."
     mkdir -p "$APP_DIR"
